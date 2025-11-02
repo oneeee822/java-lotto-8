@@ -13,7 +13,10 @@ public class Controller {
         OutputView.outputPurchaseLotto(lottoList);
 
         List<Integer> lotto = InputView.inputLottoNumbers();
-        Integer bonusNum = InputView.inputBonusNumber();
+        Integer bonusNum = InputView.inputBonusNumber(lotto);
+
+        WinningLotto winningLotto = new WinningLotto(lotto, bonusNum);
+        LottoStatistics statistics = new LottoStatistics(lottoList, winningLotto);
 
     }
 

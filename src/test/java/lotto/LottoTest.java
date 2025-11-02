@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -118,5 +119,92 @@ class LottoTest {
         assertThatThrownBy(() -> Validator.validateNumber("a"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("[ERROR] 보너스 번호는 숫자여야 합니다.");
+    }
+
+
+    // --- 당첨 결과 관련 테스트 ---
+    @Test
+    @DisplayName("두 로또 간의 일치하는 번호 개수를 반환한다")
+    void countMatchingNumbers() {
+        // given
+        Lotto lotto1 = new Lotto(List.of(1, 2, 3, 4, 5, 6));
+        Lotto lotto2 = new Lotto(List.of(4, 5, 6, 7, 8, 9));
+
+        // when
+        int matchCount = lotto1.countMatchingNumbers(lotto2);
+
+        // then
+        assertThat(matchCount).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("로또가 특정 번호를 포함하는지 확인한다 (true)")
+    void containsNumber_True() {
+        // given
+        Lotto lotto = new Lotto(List.of(1, 2, 3, 4, 5, 6));
+
+        // when & then
+        assertThat(lotto.containsNumber(5)).isTrue();
+    }
+
+    @Test
+    @DisplayName("로또가 특정 번호를 포함하지 않는지 확인한다 (false)")
+    void containsNumber_False() {
+        // given
+        Lotto lotto = new Lotto(List.of(1, 2, 3, 4, 5, 6));
+
+        // when & then
+        assertThat(lotto.containsNumber(10)).isFalse();
+    }
+
+
+    // --- 수익률 관련 테스트 ---
+    @Test
+    @DisplayName("등수별 당첨 개수를 정확히 집계한다")
+    void calculateRankCounts() {
+        // given
+        WinningLotto winningLotto = new WinningLotto(List.of(1, 2, 3, 4, 5, 6), 7);
+        List<Lotto> purchasedLottos = List.of(
+                new Lotto(List.of(1, 2, 3, 10, 11, 12)), // 5등
+                new Lotto(List.of(1, 2, 3, 4, 10, 11)), // 4등
+                new Lotto(List.of(1, 2, 3, 4, 5, 8)),  // 3등
+                new Lotto(List.of(10, 11, 12, 13, 14, 15)) // 꽝
+        );
+
+        // when
+        LottoStatistics statistics = new LottoStatistics(purchasedLottos, winningLotto);
+        Map<Rank, Integer> rankCounts = statistics.getRankCounts();
+
+        // then
+        assertThat(rankCounts.get(Rank.FIRST)).isEqualTo(0);
+        assertThat(rankCounts.get(Rank.SECOND)).isEqualTo(0);
+        assertThat(rankCounts.get(Rank.THIRD)).isEqualTo(1);
+        assertThat(rankCounts.get(Rank.FOURTH)).isEqualTo(1);
+        assertThat(rankCounts.get(Rank.FIFTH)).isEqualTo(1);
+        assertThat(rankCounts.get(Rank.NONE)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("총 수익률을 정확히 계산한다")
+    void calculateProfitRate_Example() {
+        // given: 8000원 구매, 5등 1개 당첨
+        WinningLotto winningLotto = new WinningLotto(List.of(1, 2, 3, 4, 5, 6), 7);
+        List<Lotto> purchasedLottos = List.of(
+                new Lotto(List.of(1, 2, 3, 10, 11, 12)), // 5등
+                new Lotto(List.of(8, 9, 10, 11, 12, 13)), // 꽝
+                new Lotto(List.of(14, 15, 16, 17, 18, 19)), // 꽝
+                new Lotto(List.of(20, 21, 22, 23, 24, 25)), // 꽝
+                new Lotto(List.of(26, 27, 28, 29, 30, 31)), // 꽝
+                new Lotto(List.of(32, 33, 34, 35, 36, 37)), // 꽝
+                new Lotto(List.of(38, 39, 40, 41, 42, 43)), // 꽝
+                new Lotto(List.of(44, 45, 1, 8, 9, 10))  // 꽝
+        );
+
+        // when
+        LottoStatistics statistics = new LottoStatistics(purchasedLottos, winningLotto);
+        double profitRate = statistics.getProfitRate();
+
+        // then
+        assertThat(profitRate).isEqualTo(62.5);
     }
 }

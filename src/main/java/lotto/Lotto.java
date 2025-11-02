@@ -22,4 +22,19 @@ public class Lotto {
 
         return "[" + joinedNumbers + "]";
     }
+
+    public int countMatchingNumbers(Lotto otherLotto) {
+        List<Integer> otherNumbers = otherLotto.getNumbers();
+        return (int) this.numbers.stream()
+                .filter(otherNumbers::contains)
+                .count();
+    }
+
+    public boolean containsNumber(int number) {
+        return this.numbers.contains(number);
+    }
+
+    private List<Integer> getNumbers() {
+        return this.numbers;
+    }
 }
