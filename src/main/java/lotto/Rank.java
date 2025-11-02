@@ -20,6 +20,14 @@ public enum Rank {
         this.prizeMoney = prizeMoney;
     }
 
+    public int getMatchCount() {
+        return matchCount;
+    }
+
+    public boolean isBonusRequired() {
+        return needsBonus;
+    }
+
     public long getPrizeMoney() {
         return prizeMoney;
     }

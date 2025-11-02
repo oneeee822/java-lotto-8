@@ -3,6 +3,8 @@ package lotto;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
+
 import camp.nextstep.edu.missionutils.Randoms;
 
 public class LottoMachine {
@@ -20,8 +22,11 @@ public class LottoMachine {
 
     private Lotto buyLotto() {
         List<Integer> num = Randoms.pickUniqueNumbersInRange(1, 45, 6);
-        Collections.sort(num);
 
-        return new Lotto(num);
+        List<Integer> sortedNum = num.stream()
+                .sorted()
+                .collect(Collectors.toList());
+
+        return new Lotto(sortedNum);
     }
 }
