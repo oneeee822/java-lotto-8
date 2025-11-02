@@ -50,4 +50,73 @@ class LottoTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("[ERROR] 로또 번호는 6개여야 합니다.");
     }
+
+
+    // --- 당첨 번호 테스트 ---
+
+    @Test
+    @DisplayName("[예외] 당첨 번호에 숫자가 아닌 값이 포함되면 예외가 발생한다")
+    void winningNumbersWithNonNumeric() {
+        assertThatThrownBy(() -> Validator.validateNumbers("1,2,3,a,5,6"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("[ERROR] 로또 번호는 숫자여야 합니다.");
+    }
+
+    @Test
+    @DisplayName("[예외] 당첨 번호가 6개가 아니면 예외가 발생한다")
+    void winningNumbersInvalidSize() {
+        assertThatThrownBy(() -> Validator.validateNumbers("1,2,3,4,5"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("[ERROR] 로또 번호는 6개여야 합니다.");
+    }
+
+    @Test
+    @DisplayName("[예외] 당첨 번호에 중복이 있으면 예외가 발생한다")
+    void winningNumbersWithDuplicates() {
+        assertThatThrownBy(() -> Validator.validateNumbers("1,2,3,4,5,5"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("[ERROR] 로또 번호는 중복될 수 없습니다.");
+    }
+
+    @Test
+    @DisplayName("[예외] 당첨 번호가 1~45 범위를 벗어나면 예외가 발생한다")
+    void winningNumbersOutOfRange() {
+        assertThatThrownBy(() -> Validator.validateNumbers("1,2,3,4,5,46"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("[ERROR] 로또 번호는 1부터 45 사이의 숫자여야 합니다.");
+    }
+
+
+    // --- 보너스 번호 테스트 ---
+
+    @Test
+    @DisplayName("올바른 보너스 번호는 int를 반환한다")
+    void validBonusNumber() {
+        assertThat(Validator.validateNumber("45")).isEqualTo(45);
+        assertThat(Validator.validateNumber("1")).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("[예외] 보너스 번호가 1 미만이면 예외가 발생한다")
+    void bonusNumberOutOfRangeLow() {
+        assertThatThrownBy(() -> Validator.validateNumber("0"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("[ERROR] 로또 번호는 1부터 45 사이의 숫자여야 합니다.");
+    }
+
+    @Test
+    @DisplayName("[예외] 보너스 번호가 45 초과면 예외가 발생한다")
+    void bonusNumberOutOfRangeHigh() {
+        assertThatThrownBy(() -> Validator.validateNumber("46"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("[ERROR] 로또 번호는 1부터 45 사이의 숫자여야 합니다.");
+    }
+
+    @Test
+    @DisplayName("[예외] 보너스 번호가 숫자가 아니면 예외가 발생한다")
+    void bonusNumberNonNumeric() {
+        assertThatThrownBy(() -> Validator.validateNumber("a"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("[ERROR] 보너스 번호는 숫자여야 합니다.");
+    }
 }
