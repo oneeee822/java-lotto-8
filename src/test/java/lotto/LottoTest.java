@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 class LottoTest {
     @Test
@@ -21,5 +22,32 @@ class LottoTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    // TODO: 추가 기능 구현에 따른 테스트 코드 작성
+    // 로또 구매 단위 테스트
+    @Test
+    @DisplayName("구입 금액만큼 로또를 발행한다")
+    void purchaseLottoCountTest() {
+        // given
+        LottoMachine lottoMachine = new LottoMachine();
+        int purchasePrice = 6000;
+
+        // when
+        List<Lotto> purchasedLottos = lottoMachine.purchaseLotto(purchasePrice);
+
+        // then
+        assertThat(purchasedLottos.size()).isEqualTo(6);
+    }
+
+    @Test
+    @DisplayName("로또 번호의 개수가 6개가 아니면 IllegalArgumentException을 발생시킨다.")
+    void createLottoByInvalidSize() {
+        // 7개일 때
+        assertThatThrownBy(() -> new Lotto(List.of(1, 2, 3, 4, 5, 6, 7)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("[ERROR] 로또 번호는 6개여야 합니다.");
+
+        // 5개일 때
+        assertThatThrownBy(() -> new Lotto(List.of(1, 2, 3, 4, 5)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("[ERROR] 로또 번호는 6개여야 합니다.");
+    }
 }
